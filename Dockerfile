@@ -1,5 +1,6 @@
 # Multi-stage build for frontend
-FROM node:18-alpine AS builder
+# Using Node 20 LTS - Vite 7.2.2 requires Node 20.19+ or 22.12+
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
