@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: kab-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kabuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kabpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-kabdb}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kabuser}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kab-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kab-backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-kabuser}:${POSTGRES_PASSWORD:-kabpassword}@db:5432/${POSTGRES_DB:-kabdb}
+      POSTGRES_HOST: db
+      POSTGRES_USER: ${POSTGRES_USER:-kabuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kabpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-kabdb}
+      JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-production-minimum-32-characters}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LEONARDO_API_KEY: ${LEONARDO_API_KEY:-}
+      LEONARDO_MODEL_ID: ${LEONARDO_MODEL_ID:-1e60896f-3c26-4296-8ecc-53e2afecc132}
+      LEONARDO_API_URL: ${LEONARDO_API_URL:-https://cloud.leonardo.ai/api/rest/v1}
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-100}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - kab-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_GOOGLE_API_KEY: ${VITE_GOOGLE_API_KEY:-}
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    container_name: kab-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - kab-network
+    restart: unless-stopped
+
+networks:
+  kab-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+

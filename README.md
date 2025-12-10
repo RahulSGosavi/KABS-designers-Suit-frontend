@@ -104,13 +104,82 @@ uvicorn main:app --reload
 │   ├── services/        # API services
 │   ├── state/           # Zustand stores
 │   └── types/           # TypeScript types
+├── docker-compose.yml   # Docker Compose configuration
+├── Dockerfile           # Frontend Dockerfile
+├── nginx.conf           # Nginx configuration
 ├── render.yaml          # Render deployment config
 └── package.json         # Node dependencies
 ```
 
-## Deployment
+## Docker Deployment
 
-This project is configured for deployment on Render. See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
+The easiest way to run the full stack is using Docker Compose:
+
+### Prerequisites
+- Docker and Docker Compose installed
+- Environment variables configured
+
+### Quick Start with Docker
+
+1. **Create environment file:**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration (API keys, secrets, etc.)
+   ```
+
+2. **Start all services:**
+   ```bash
+   docker-compose up -d
+   ```
+
+3. **View logs:**
+   ```bash
+   docker-compose logs -f
+   ```
+
+4. **Stop services:**
+   ```bash
+   docker-compose down
+   ```
+
+5. **Stop and remove all data (fresh start):**
+   ```bash
+   docker-compose down -v
+   ```
+
+### Access the Application
+
+- **Frontend**: http://localhost
+- **Backend API**: http://localhost:8000
+- **API Documentation**: http://localhost:8000/docs
+- **Database**: localhost:5432
+
+### Docker Services
+
+The `docker-compose.yml` includes:
+- **PostgreSQL Database**: Persistent data storage
+- **Backend API**: FastAPI application with auto-migrations
+- **Frontend**: React app served via Nginx
+
+### Environment Variables
+
+Create a `.env` file in the root directory with:
+```env
+POSTGRES_USER=kabuser
+POSTGRES_PASSWORD=your-secure-password
+POSTGRES_DB=kabdb
+JWT_SECRET=your-very-long-random-secret-key-minimum-32-characters
+CORS_ORIGIN=http://localhost
+VITE_API_URL=http://localhost:8000
+LEONARDO_API_KEY=your-leonardo-key
+GEMINI_API_KEY=your-gemini-key
+VITE_GOOGLE_API_KEY=your-google-api-key
+VITE_GOOGLE_CLIENT_ID=your-google-client-id
+```
+
+## Cloud Deployment
+
+This project is also configured for deployment on Render. See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
 
 ### Quick Deploy to Render
 
