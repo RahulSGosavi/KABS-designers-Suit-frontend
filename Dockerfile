@@ -28,8 +28,13 @@ FROM nginx:alpine
 # Copy built files from builder
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# Copy nginx configuration template
+# nginx:alpine automatically processes .template files in /etc/nginx/templates/
+# using envsubst, substituting ${PORT} with the PORT environment variable
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+
+# Set default PORT (will be overridden by Render's PORT env var)
+ENV PORT=80
 
 EXPOSE 80
 
