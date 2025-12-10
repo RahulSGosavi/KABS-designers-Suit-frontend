@@ -33,7 +33,19 @@ class ApiService {
         headers,
       });
 
-      const data = await response.json();
+      // Handle non-JSON responses
+      let data;
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = { error: text || `HTTP error! status: ${response.status}` };
+        }
+      }
 
       if (!response.ok) {
         return {
@@ -44,8 +56,27 @@ class ApiService {
 
       return { data };
     } catch (error) {
+      console.error('API request failed:', error);
+      
+      // Handle network/connection errors
+      const isNetworkError = 
+        error instanceof TypeError ||
+        (error instanceof Error && (
+          error.message.includes('Failed to fetch') ||
+          error.message.includes('ERR_CONNECTION_REFUSED') ||
+          error.message.includes('NetworkError') ||
+          error.message.includes('Network request failed')
+        ));
+
+      if (isNetworkError) {
+        return {
+          error: `Cannot connect to server at ${API_URL}. Please make sure the backend server is running on port 3001.`,
+        };
+      }
+      
+      const errorMessage = error instanceof Error ? error.message : 'Network error';
       return {
-        error: error instanceof Error ? error.message : 'Network error',
+        error: errorMessage,
       };
     }
   }
@@ -103,6 +134,18 @@ class ApiService {
 
   isAuthenticated(): boolean {
     return !!this.getToken();
+  }
+
+  getCurrentUser(): any | null {
+    const userStr = localStorage.getItem('user');
+    if (userStr) {
+      try {
+        return JSON.parse(userStr);
+      } catch {
+        return null;
+      }
+    }
+    return null;
   }
 
   // Project endpoints
@@ -168,6 +211,103 @@ class ApiService {
       method: 'POST',
       body: JSON.stringify(block),
     });
+  }
+
+  // Health check endpoint
+  // Gemini AI endpoints
+  async generateKitchenImage(data: {
+    elements: Array<{
+      type: string;
+      x: number;
+      y: number;
+      width?: number;
+      height?: number;
+      furnitureType?: string;
+      fill?: string;
+    }>;
+    wallColor: string;
+    floorColor: string;
+    ceilingColor: string;
+    kitchenShape?: string;
+    generateImage?: boolean;
+  }) {
+    return this.request<{
+      success: boolean;
+      original_prompt: string;
+      enhanced_prompt: string;
+      message?: string;
+      image_provider?: string;
+      image_urls?: string[];
+      generation_id?: string;
+      status?: string;
+      image_error?: string;
+    }>('/gemini/generate-kitchen', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...data,
+        generateImage: data.generateImage ?? true,
+      }),
+    });
+  }
+
+  async generateAIDesigner(data: { prompt: string; variants?: number; projectId?: string }) {
+    return this.request<{
+      success: boolean;
+      variants: Array<{
+        id: string;
+        title: string;
+        enhanced_prompt?: string;
+        image_urls?: string[];
+        status?: string;
+        image_error?: string;
+      }>;
+    }>('/ai-designer/generate', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async checkHealth(): Promise<{ connected: boolean; error?: string }> {
+    try {
+      // Try to reach the health endpoint (without /api prefix)
+      // Handle different URL formats: http://localhost:3001/api -> http://localhost:3001
+      let baseUrl = API_URL;
+      if (baseUrl.endsWith('/api')) {
+        baseUrl = baseUrl.slice(0, -4);
+      } else if (baseUrl.includes('/api/')) {
+        baseUrl = baseUrl.split('/api')[0];
+      }
+      // Remove trailing slash
+      baseUrl = baseUrl.replace(/\/$/, '');
+      
+      const response = await fetch(`${baseUrl}/health`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (response.ok) {
+        return { connected: true };
+      } else {
+        return { connected: false, error: `Server returned status ${response.status}` };
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      const isNetworkError = 
+        error instanceof TypeError ||
+        errorMessage.includes('Failed to fetch') ||
+        errorMessage.includes('ERR_CONNECTION_REFUSED') ||
+        errorMessage.includes('NetworkError') ||
+        errorMessage.includes('Network request failed');
+      
+      return { 
+        connected: false, 
+        error: isNetworkError
+          ? 'Cannot connect to backend server'
+          : errorMessage
+      };
+    }
   }
 }
 

@@ -8,6 +8,7 @@ import dotenv from 'dotenv';
 import authRoutes from './routes/auth.js';
 import projectRoutes from './routes/projects.js';
 import catalogRoutes from './routes/catalog.js';
+import aiRoutes from './routes/ai.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import sql from './config/db.js';
 
@@ -66,6 +67,7 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/catalog', catalogRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Error handling
 app.use(notFoundHandler);

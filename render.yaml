@@ -1,0 +1,58 @@
+services:
+  # Backend API Service (FastAPI)
+  - type: web
+    name: kab-backend
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGIN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+        allowDeploy: false
+      - key: LEONARDO_API_KEY
+        sync: false
+        allowDeploy: false
+      - key: LEONARDO_MODEL_ID
+        value: 1e60896f-3c26-4296-8ecc-53e2afecc132
+      - key: LEONARDO_API_URL
+        value: https://cloud.leonardo.ai/api/rest/v1
+      - key: RATE_LIMIT_WINDOW_MS
+        value: 900000
+      - key: RATE_LIMIT_MAX_REQUESTS
+        value: 100
+
+  # Frontend Static Site
+  - type: web
+    name: kab-frontend
+    runtime: static
+    plan: free
+    region: oregon
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+      - key: VITE_GOOGLE_API_KEY
+        sync: false
+        allowDeploy: false
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
+        allowDeploy: false
+

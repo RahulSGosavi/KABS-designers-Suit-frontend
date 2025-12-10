@@ -17,7 +17,7 @@ router.get('/', async (req: AuthRequest, res, next) => {
     }
     const companyId: string = req.companyId;
     const result = await sql`
-      SELECT p.id, p.name, p.description, p.status, p.created_at, p.updated_at,
+      SELECT p.id, p.name, p.description, p.status, p.design_mode, p.is_draft, p.folder_id, p.created_at, p.updated_at,
              u.email as created_by,
              (SELECT COUNT(*) FROM project_data pd WHERE pd.project_id = p.id) as version_count
       FROM projects p
@@ -107,13 +107,18 @@ router.post(
       const companyId: string = req.companyId;
       const userId: string = req.userId;
 
+      // Extract design_mode, is_draft, folder_id from data if provided
+      const designMode = data?.design_mode || '2d';
+      const isDraft = data?.is_draft ?? true;
+      const folderId = data?.folder_id || null;
+
       // Convert undefined to null for database
       const descriptionValue: string | null = description ?? null;
 
       // Create project
       const projectResult = await sql`
-        INSERT INTO projects (company_id, user_id, name, description)
-        VALUES (${companyId}, ${userId}, ${name}, ${descriptionValue})
+        INSERT INTO projects (company_id, user_id, name, description, design_mode, is_draft, folder_id)
+        VALUES (${companyId}, ${userId}, ${name}, ${descriptionValue}, ${designMode}, ${isDraft}, ${folderId})
         RETURNING *
       `;
 
