@@ -42,23 +42,35 @@ export const ConnectionStatus: React.FC<ConnectionStatusProps> = ({ onRetry }) =
           <div className="flex-1">
             <h3 className="mb-1 text-sm font-semibold text-red-400">Backend Server Offline</h3>
             <p className="mb-3 text-xs text-slate-300">
-              Cannot connect to the backend server. Please make sure it's running on port 3001.
+              Cannot connect to the backend server. Please check if the backend service is running and configured correctly.
             </p>
             {error && (
               <p className="mb-3 text-xs text-slate-400 italic">{error}</p>
             )}
             <div className="flex flex-col gap-2">
-              <div className="text-xs text-slate-400">
-                <p className="font-medium mb-1">To start the backend server:</p>
-                <div className="bg-slate-900/50 rounded p-2 font-mono text-xs">
-                  <div className="text-cyan-400"># Python/FastAPI backend:</div>
-                  <div className="text-slate-300">cd backend</div>
-                  <div className="text-slate-300">uvicorn main:app --reload --port 3001</div>
-                  <div className="text-cyan-400 mt-2"># Or Node.js backend:</div>
-                  <div className="text-slate-300">cd backend</div>
-                  <div className="text-slate-300">npm run dev</div>
+              {import.meta.env.DEV && (
+                <div className="text-xs text-slate-400">
+                  <p className="font-medium mb-1">To start the backend server locally:</p>
+                  <div className="bg-slate-900/50 rounded p-2 font-mono text-xs">
+                    <div className="text-cyan-400"># Python/FastAPI backend:</div>
+                    <div className="text-slate-300">cd backend</div>
+                    <div className="text-slate-300">uvicorn main:app --reload --port 3001</div>
+                    <div className="text-cyan-400 mt-2"># Or Node.js backend:</div>
+                    <div className="text-slate-300">cd backend</div>
+                    <div className="text-slate-300">npm run dev</div>
+                  </div>
                 </div>
-              </div>
+              )}
+              {!import.meta.env.DEV && (
+                <div className="text-xs text-slate-400">
+                  <p className="font-medium mb-1">Backend Configuration:</p>
+                  <div className="bg-slate-900/50 rounded p-2 font-mono text-xs">
+                    <div className="text-cyan-400"># Check environment variable:</div>
+                    <div className="text-slate-300">VITE_API_URL={import.meta.env.VITE_API_URL || 'Not configured'}</div>
+                    <div className="text-cyan-400 mt-2"># Make sure backend service is running</div>
+                  </div>
+                </div>
+              )}
               <div className="flex gap-2">
                 <button
                   onClick={checkConnection}

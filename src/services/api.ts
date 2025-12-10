@@ -1,6 +1,11 @@
 // API Service for backend communication
 import type { BlockDefinition } from '../data/blockCatalog';
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+
+// Get API URL from environment variable
+// In production, this should be set to your backend URL (e.g., https://kab-backend.onrender.com/api)
+// For development, defaults to localhost:3001
+const API_URL = import.meta.env.VITE_API_URL || 
+  (import.meta.env.DEV ? 'http://localhost:3001/api' : '/api');
 
 export interface ApiResponse<T> {
   data?: T;
@@ -70,7 +75,7 @@ class ApiService {
 
       if (isNetworkError) {
         return {
-          error: `Cannot connect to server at ${API_URL}. Please make sure the backend server is running on port 3001.`,
+          error: `Cannot connect to backend server at ${API_URL}. Please check if the backend is running and VITE_API_URL is configured correctly.`,
         };
       }
       
