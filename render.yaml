@@ -38,7 +38,7 @@ services:
         value: 100
 
   # Frontend Static Site
-  - type: static
+  - type: static_site
     name: kab-frontend
     plan: free
     buildCommand: npm install && npm run build
