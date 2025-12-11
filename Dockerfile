@@ -35,6 +35,8 @@ COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 
 # Set default PORT (will be overridden by Render's PORT env var)
 ENV PORT=80
+ENV BACKEND_HOST=localhost
+ENV BACKEND_PORT=8000
 
 EXPOSE 80
 

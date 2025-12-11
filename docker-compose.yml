@@ -68,6 +68,9 @@ services:
         VITE_GOOGLE_API_KEY: ${VITE_GOOGLE_API_KEY:-}
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     container_name: kab-frontend
+    environment:
+      - BACKEND_HOST=backend
+      - BACKEND_PORT=8000
     ports:
       - "80:80"
     depends_on:
