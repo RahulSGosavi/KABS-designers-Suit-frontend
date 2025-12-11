@@ -57,10 +57,8 @@ export const BottomToolbar: React.FC = () => {
     drawingSettings,
     setDrawingSettings,
     setPdfBackground,
-    pdfBackground,
-    elements,
   } = useEditorStore();
-  const { theme, setTheme, resolvedTheme } = useThemeStore();
+  const { setTheme, resolvedTheme } = useThemeStore();
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -90,9 +88,17 @@ export const BottomToolbar: React.FC = () => {
       reader.onload = (event) => {
         const dataUrl = event.target?.result as string;
         setPdfBackground({
+          imageData: dataUrl,
           url: dataUrl,
+          width: 0,
+          height: 0,
+          x: 0,
+          y: 0,
+          opacity: 1,
+          visible: true,
           currentPage: 1,
           totalPages: 1,
+          pages: [],
           scale: 1,
           position: { x: 0, y: 0 },
         });
