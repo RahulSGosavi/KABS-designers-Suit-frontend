@@ -11,6 +11,13 @@ server {
     gzip_min_length 1024;
     gzip_types text/plain text/css text/xml text/javascript application/x-javascript application/xml+rss application/json application/javascript;
 
+    # Reject API requests that reach nginx (they should go to backend service)
+    # This prevents 405 errors when VITE_API_URL is misconfigured
+    location /api {
+        add_header Content-Type application/json always;
+        return 400 '{"error": "API requests should not reach frontend nginx. Please configure VITE_API_URL environment variable to point to your backend service URL (e.g., https://your-backend.onrender.com/api). See RENDER_ENV_SETUP.md for details."}';
+    }
+
     # SPA routing - redirect all to index.html
     location / {
         try_files $uri $uri/ /index.html;
