@@ -4,6 +4,7 @@ import type { BlockDefinition } from '../data/blockCatalog';
 // Get API URL from environment variable
 // In production, this should be set to your backend URL (e.g., https://kab-backend.onrender.com/api)
 // For development, defaults to localhost:3001
+// If VITE_API_URL is not set in production, fall back to relative /api so nginx can proxy
 let API_URL = import.meta.env.VITE_API_URL;
 
 if (!API_URL) {
@@ -11,15 +12,11 @@ if (!API_URL) {
     // Development: use localhost
     API_URL = 'http://localhost:3001/api';
   } else {
-    // Production: require explicit configuration
-    // Using relative path will cause issues with separate frontend/backend services
-    console.error(
-      '⚠️ VITE_API_URL is not configured! ' +
-      'Please set VITE_API_URL environment variable to your backend URL (e.g., https://kab-backend.onrender.com/api)'
+    // Production: fall back to relative path (requires nginx to proxy /api to backend)
+    API_URL = '/api';
+    console.warn(
+      'VITE_API_URL is not configured. Using relative /api; ensure nginx proxies /api to the backend service.'
     );
-    // Don't use relative /api - it won't work with separate services
-    // Instead, use a placeholder that will fail clearly
-    API_URL = 'https://backend-not-configured.invalid/api';
   }
 }
 
