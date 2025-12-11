@@ -38,11 +38,9 @@ services:
         value: 100
 
   # Frontend Static Site
-  - type: web
+  - type: static
     name: kab-frontend
-    runtime: static
     plan: free
-    region: oregon
     buildCommand: npm install && npm run build
     staticPublishPath: ./dist
     pullRequestPreviewsEnabled: false
